@@ -16,20 +16,27 @@ interface I18nContextType {
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocale] = useState<Locale>('ko');
+  const [locale, setLocale] = useState<Locale>('en');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('locale') as Locale;
-    if (saved && (saved === 'ko' || saved === 'en')) {
+    const saved = localStorage.getItem('locale');
+    if (saved === 'ko' || saved === 'en') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLocale(saved);
-    } else {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLocale('ko');
     }
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const root = document.documentElement;
+    const previousLanguage = root.lang;
+    root.lang = locale;
+    return () => {
+      root.lang = previousLanguage;
+    };
+  }, [locale, mounted]);
 
   const handleSetLocale = (newLocale: Locale) => {
     setLocale(newLocale);
